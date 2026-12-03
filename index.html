@@ -7,7 +7,7 @@
 <main class="wrap">
 <section class="intro-card" id="welcome"><div class="section-label">Dein Wissenstest</div><h2>Bereit für die Herausforderung?</h2><p>Du startest nicht mit allen Themen auf einmal. Wähle erst „Tests starten“, dann suchst du dir ein Thema aus. Jedes Thema hat 20 Fragen mit vier anklickbaren Antworten.</p><button class="primary-btn" type="button" onclick="showTopics()">Tests starten →</button></section>
 <section class="topic-shell hidden" id="topic-picker"><div class="section-label">Schritt 2 · Thema wählen</div><h2>Welches Thema möchtest du testen?</h2><p>Wähle ein Thema. Du bearbeitest immer nur einen Test auf einmal.</p><div class="topic-grid"><button class="topic-card" type="button" onclick="openTopic('cell')"><span class="topic-number">01</span><strong>Die Zelle</strong><small>Organellen und ihre Aufgaben</small><span class="topic-count">20 Fragen →</span></button><button class="topic-card" type="button" onclick="openTopic('membrane')"><span class="topic-number">02</span><strong>Biomembran</strong><small>Aufbau und Eigenschaften der Membran</small><span class="topic-count">20 Fragen →</span></button><button class="topic-card" type="button" onclick="openTopic('transport')"><span class="topic-number">03</span><strong>Membrantransport</strong><small>Kanäle, Carrier und Pumpen</small><span class="topic-count">20 Fragen →</span></button><button class="topic-card" type="button" onclick="openTopic('osmosis')"><span class="topic-number">04</span><strong>Osmose &amp; Plasmolyse</strong><small>Wasserbewegung und Konzentrationen</small><span class="topic-count">20 Fragen →</span></button><button class="topic-card" type="button" onclick="openTopic('mitosis')"><span class="topic-number">05</span><strong>Mitose</strong><small>Kernteilung und Zellzyklus</small><span class="topic-count">20 Fragen →</span></button><button class="topic-card" type="button" onclick="openTopic('dna')"><span class="topic-number">06</span><strong>DNA</strong><small>Aufbau und Erbinformation</small><span class="topic-count">20 Fragen →</span></button></div><div class="challenge-panel"><div class="section-label">Abschluss · erst nach allen 6 Themen</div><h3>Großer Abschlusstest</h3><p id="challenge-status">Schließe zuerst alle sechs Themen mit ihren Tests ab. Danach wird der große Test mit 18 anspruchsvollen Fragen freigeschaltet.</p><button class="primary-btn" id="challenge-start" type="button" onclick="openChallenge()" disabled>Großen Test freischalten</button></div><button class="text-btn" type="button" onclick="showWelcome()">← Zur Startseite</button></section>
-<section class="study-view hidden" id="study-view"><button class="text-btn" type="button" onclick="showTopics()">← Themenübersicht</button><div class="section-label">Lernübersicht · Schritt 1</div><h2 id="study-title"></h2><p class="study-intro" id="study-intro"></p><div class="study-grid" id="study-content"></div><div class="study-callout"><strong>So lernst du:</strong> Arbeite die Unterthemen durch, erkläre dir die Begriffe selbst und starte erst danach den 20-Fragen-Test.</div><button class="primary-btn" id="start-topic-test" type="button" onclick="startTopicTest()">Ich bin bereit – Test starten →</button></section>
+<section class="study-view hidden" id="study-view"><button class="text-btn" type="button" onclick="showTopics()">← Themenübersicht</button><div class="section-label">Lernübersicht · Schritt 1</div><h2 id="study-title"></h2><p class="study-intro" id="study-intro"></p><div class="study-grid" id="study-content"></div><div class="study-callout"><strong>So lernst du:</strong> Arbeite die Unterthemen durch, erkläre dir die Begriffe selbst und starte erst danach den 20-Fragen-Test.</div><button class="primary-btn" id="start-topic-test" type="button">Ich bin bereit – Test starten →</button><p id="start-test-error" class="hidden" role="alert" style="color:#963838;font-weight:700;margin:12px 0 0"></p></section>
 <section class="test-view hidden" id="test-challenge"><div class="test-top"><button class="text-btn" type="button" onclick="showTopics()">← Themenübersicht</button><span class="tag">Großer Abschlusstest</span></div><h2>Großer Bio-Abschlusstest</h2><div class="quiz-card" id="quiz-challenge"><div class="quiz-meta"><span id="count-challenge">Frage 1 von 18</span><span id="points-challenge">0 Punkte</span></div><div class="progress"><span id="progress-challenge" style="width:5%"></span></div><div class="question" id="question-challenge"></div><div class="options" id="options-challenge"></div><div class="feedback hidden" id="feedback-challenge" aria-live="polite"></div><div class="quiz-actions"><button class="secondary-btn" id="prev-challenge" type="button" onclick="previousQuestion('challenge')" disabled>← Zurück</button><button class="primary-btn" id="next-challenge" type="button" onclick="nextQuestion('challenge') disabled>Nächste Frage</button><button class="secondary-btn" type="button" onclick="restartChallenge()">Neu starten</button></div></div><div class="result-card hidden" id="result-challenge"></div></section>
 <section class="test-view hidden" id="test-cell">
     <div class="test-top"><button class="text-btn" type="button" onclick="showTopics()">← Themenübersicht</button><span class="tag">Die Zelle</span></div>
@@ -120,5 +120,31 @@ banks.challenge=challengeSelection.map(([id,index])=>banks[id][index]);
 topicNames.challenge='Großer Abschlusstest';
 function openChallenge(){if(!topicIds.every(id=>completedTopics().includes(id)))return;document.getElementById('welcome').classList.add('hidden');document.getElementById('topic-picker').classList.add('hidden');document.getElementById('study-view').classList.add('hidden');document.querySelectorAll('.test-view').forEach(e=>e.classList.add('hidden'));document.getElementById('test-challenge').classList.remove('hidden');restartQuiz('challenge');window.scrollTo(0,0)}
 function restartChallenge(){restartQuiz('challenge')}
+
+// Robuste, direkt registrierte Aktion für den Start des ausgewählten Tests.
+document.getElementById('start-topic-test').addEventListener('click',function(){
+  const error=document.getElementById('start-test-error');
+  error.classList.add('hidden');error.textContent='';
+  const id=document.getElementById('study-view').dataset.topic||currentTopic;
+  const test=document.getElementById('test-'+id);
+  if(!id||!banks[id]||!test||!document.getElementById('quiz-'+id)){
+    error.textContent='Der Test für dieses Thema wurde nicht gefunden. Bitte gehe zurück zur Themenübersicht und wähle das Thema erneut.';
+    error.classList.remove('hidden');return;
+  }
+  try{
+    currentTopic=id;
+    document.getElementById('study-view').classList.add('hidden');
+    document.querySelectorAll('.test-view').forEach(e=>e.classList.add('hidden'));
+    test.classList.remove('hidden');
+    restartQuiz(id);
+    window.scrollTo(0,0);
+  }catch(err){
+    test.classList.add('hidden');
+    document.getElementById('study-view').classList.remove('hidden');
+    error.textContent='Der Test konnte nicht gestartet werden: '+(err&&err.message?err.message:'Unbekannter Fehler');
+    error.classList.remove('hidden');
+    console.error('Quiz start failed:',err);
+  }
+});
 updateTopicProgress();
 </script></body></html>
